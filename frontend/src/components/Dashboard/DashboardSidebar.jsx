@@ -1,8 +1,18 @@
 
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
+import { useMediQ } from "../../context/MediQContext.jsx";
 import "./DashboardSidebar.css";
 
 function DashboardSidebar() {
+  const navigate = useNavigate();
+  const { logout } = useMediQ();
+
+  const handleLogout = (e) => {
+    e.preventDefault();
+    logout();
+    navigate("/login");
+  };
+
   const menuItems = [
     { icon: "⌂", name: "Dashboard", path: "/dashboard" },
     { icon: "＋", name: "Book Appointment", path: "/dashboard/book-appointment" },
@@ -42,10 +52,12 @@ function DashboardSidebar() {
         <div className="support-icon">?</div>
         <h4>Need Assistance?</h4>
         <p>We're here to help you with your healthcare journey.</p>
-        <button type="button">Contact Support</button>
+        <button type="button" onClick={() => navigate("/contact")}>
+          Contact Support
+        </button>
       </div>
 
-      <Link to="/" className="patient-logout">
+      <Link to="/login" className="patient-logout" onClick={handleLogout}>
         <span>⇥</span> Logout
       </Link>
 

@@ -1,15 +1,56 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useMediQ } from "../../context/MediQContext.jsx";
+import { DEMO_ACCOUNTS } from "../../services/mockData.js";
 import "./login.css";
+import "../ForgotPassword/ForgotPassword.css";
 
 function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useMediQ();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleLogin = (e) => {
+  const redirectNotice = location.state?.notice || "";
+
+  const redirectByRole = (role) => {
+    if (role === "doctor") navigate("/doctor");
+    else if (role === "admin") navigate("/admin");
+    else navigate("/dashboard");
+  };
+
+  const handleLogin = async (e) => {
     e.preventDefault();
-    console.log("Login submitted");
+    setError("");
+    setSubmitting(true);
+    const result = await login(email, password);
+    setSubmitting(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    redirectByRole(result.user.role);
+  };
+
+  const handleDemoFill = async (acct) => {
+    setEmail(acct.email);
+    setPassword(acct.password);
+    setError("");
+    setSubmitting(true);
+    const result = await login(acct.email, acct.password);
+    setSubmitting(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    redirectByRole(result.user.role);
   };
 
   return (
@@ -110,6 +151,10 @@ function Login() {
           </div>
 
           <form onSubmit={handleLogin}>
+            {redirectNotice && !error && (
+              <div className="forgot-hint">{redirectNotice}</div>
+            )}
+            {error && <div className="auth-error-banner">{error}</div>}
 
             {/* EMAIL */}
             <div className="input-box">
@@ -121,6 +166,8 @@ function Login() {
               <input
                 type="email"
                 placeholder="Email Address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -136,6 +183,8 @@ function Login() {
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
               />
 
@@ -189,6 +238,24 @@ function Login() {
               <b className="facebook-icon">f</b>
               Continue with Facebook
             </button>
+          </div>
+
+          {/* DEMO ACCOUNTS */}
+          <div className="demo-accounts-box">
+            <div className="demo-accounts-title">1-Click Demo Login</div>
+            <div className="demo-accounts-row">
+              {DEMO_ACCOUNTS.map((acct) => (
+                <button
+                  key={acct.role}
+                  type="button"
+                  disabled={submitting}
+                  className="demo-account-btn"
+                  onClick={() => handleDemoFill(acct)}
+                >
+                  {acct.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* BOTTOM SIGNUP ONLY */}

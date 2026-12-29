@@ -1,31 +1,45 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useMediQ } from "../../context/MediQContext.jsx";
 import "../Login/login.css";
 import "./Signup.css";
+import "../ForgotPassword/ForgotPassword.css";
 
 function Signup() {
+  const navigate = useNavigate();
+  const { signup } = useMediQ();
+
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSignup = (e) => {
+  const handleSignup = async (e) => {
     e.preventDefault();
+    setError("");
 
     if (!agreeTerms) {
-      alert("Please accept Terms & Conditions");
+      setError("Please accept Terms & Conditions to continue.");
       return;
     }
-
-    const password = e.target.password.value;
-    const confirmPassword = e.target.confirmPassword.value;
 
     if (password !== confirmPassword) {
-      alert("Passwords do not match!");
+      setError("Passwords do not match.");
       return;
     }
 
-    console.log("Signup submitted");
+    const result = await signup({ fullName, email, phone, password });
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    navigate("/dashboard");
   };
 
   return (
@@ -127,6 +141,7 @@ function Signup() {
           </div>
 
           <form onSubmit={handleSignup}>
+            {error && <div className="auth-error-banner">{error}</div>}
 
             {/* FULL NAME */}
             <div className="input-box">
@@ -138,6 +153,8 @@ function Signup() {
               <input
                 type="text"
                 placeholder="Full Name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
                 required
               />
             </div>
@@ -152,6 +169,8 @@ function Signup() {
               <input
                 type="email"
                 placeholder="Email Address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -166,6 +185,8 @@ function Signup() {
               <input
                 type="tel"
                 placeholder="Phone Number"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
                 required
               />
             </div>
@@ -183,6 +204,8 @@ function Signup() {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength="8"
               />
@@ -209,6 +232,8 @@ function Signup() {
                 name="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Confirm Password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 minLength="8"
               />
@@ -271,7 +296,7 @@ function Signup() {
           {/* BOTTOM LOGIN */}
           <div className="bottom-signup">
             Already have an account?
-            <Link to="/">Login →</Link>
+            <Link to="/login">Login →</Link>
           </div>
 
         </div>
